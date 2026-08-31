@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/protect-docker-volumes.py",
+        "matcher": "docker|docker-compose",
+        "timeout": 5
+      }
+    ]
+  }
+}

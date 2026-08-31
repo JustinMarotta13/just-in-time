@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Core */
+  --background: 0 0 0;
+  --foreground: 255 255 255;
+  
+  /* Surfaces */
+  --surface-base: 10 10 10;
+  --surface-elevated: 17 17 17;
+  --surface-highlight: 26 26 26;
+  --surface-active: 34 34 34;
+
+  /* Borders */
+  --border-subtle: 31 41 55;
+  --border-base: 55 65 81;
+  --border-strong: 75 85 99;
+
+  /* Content / Text */
+  --content-title: 229 231 235;
+  --content-base: 209 213 219;
+  --content-muted: 156 163 175;
+  --content-subtle: 107 114 128;
+  --content-ghost: 75 85 99;
+
+  /* Primary Accent (Blue) */
+  --primary-50: 239 246 255;
+  --primary-100: 219 234 254;
+  --primary-200: 191 219 254;
+  --primary-300: 147 197 253;
+  --primary-400: 96 165 250;
+  --primary-500: 59 130 246;
+  --primary-600: 37 99 235;
+  --primary-700: 29 78 216;
+  --primary-800: 30 64 175;
+  --primary-900: 30 58 138;
+
+  /* Success Accent (Green) */
+  --success-100: 220 252 231;
+  --success-300: 134 239 172;
+  --success-400: 74 222 128;
+  --success-500: 34 197 94;
+  --success-600: 22 163 74;
+  --success-700: 21 128 61;
+  --success-800: 22 101 52;
+  --success-900: 20 83 45;
+
+  /* Danger Accent (Red) */
+  --danger-300: 252 165 165;
+  --danger-400: 248 113 113;
+  --danger-500: 239 68 68;
+  --danger-900: 127 29 29;
+
+  /* Warning Accent (Amber) */
+  --warning-200: 253 230 138;
+  --warning-border: 120 53 15;
+  --warning-bg: 69 26 3;
+
+  /* CTA / Primary Button */
+  --cta-bg: 255 255 255;
+  --cta-text: 0 0 0;
+  --cta-hover: 229 231 235;
+
+  /* Kanban Column Backgrounds */
+  --column-progress: 17 24 50;
+  --column-done: 12 28 18;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  color: rgb(var(--foreground));
+  background: rgb(var(--background));
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Force all native form chrome (calendar icons, dropdown arrows, clock glyphs) to render light on dark surfaces */
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom Scrollbar for Attendees List */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Horizontal carousel on /todos — explicit height so the thumb is not clipped */
+.jira-carousel-scrollbar::-webkit-scrollbar {
+  height: 12px;
+}
+.jira-carousel-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.jira-carousel-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+}
+.jira-carousel-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+.jira-carousel-scrollbar {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}

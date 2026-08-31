@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: justin-time-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-justin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in repo-root .env (see .env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:-justintime}
+    ports:
+      # Homebrew postgresql@14 already owns localhost:5432; publish Docker on 5433.
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+# Next.js runs on the host via LaunchAgent (macos/run-web.sh), connecting to
+# this Postgres on 127.0.0.1:5433. Do not add a web service back without
+# stopping the LaunchAgent first (port 3000 conflict).
+#
+# NEVER: docker compose down -v, volume prune, or volume rm of time_postgres_data.
+
+# Reuse volumes from the original project dir (~/time → project name "time").
+# Cache volumes are unused by Compose now but stay declared as external so we
+# never recreate empty copies or imply they are safe to prune.
+volumes:
+  postgres_data:
+    external: true
+    name: time_postgres_data
+  justin-time_node_modules:
+    external: true
+    name: time_justin-time_node_modules
+  justin-time_next:
+    external: true
+    name: time_justin-time_next

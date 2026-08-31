@@ -1,0 +1,13 @@
+---
+description: MANDATORY: Update AGENTS.md and other documentation upon solving problems or finishing tasks.
+globs: *
+---
+
+# Update AI Context and Documentation
+
+**Purpose**: Enforces mandatory documentation and memory updates upon solving problems to maintain consistency across future agent sessions.
+
+**Instructions**:
+- **Update AGENTS.md Proactively**: After EVERY prompt, interaction, or completed task, you must extract a lesson learned or context gained and autonomously update the "AI Memory & Learnings Log" section in `AGENTS.md`. THIS IS MANDATORY. Do not finish responding to the user without ensuring a new learning or critical piece of context has been logged.
+- **Maintain Consistency**: This ensures that future agent sessions have the necessary context to avoid repeating mistakes and understand the project's evolution.
+- **Keep Documentation Synced**: If code changes affect the system architecture or database schema, you MUST update `ARCHITECTURE.md` or `DATABASE.md` accordingly.

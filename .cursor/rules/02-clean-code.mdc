@@ -1,0 +1,15 @@
+---
+description: Enforce strict code quality standards.
+globs: *.{ts,tsx,js,jsx,py,go,java,c,cpp,cs,rb,php}
+---
+
+# Clean Code Guidelines
+
+**Purpose**: Enforces strict code quality standards to ensure human readability and maintainability.
+
+**Instructions**:
+- **No Deep Nesting**: Forbid excessive nesting. Maximum nesting depth should not exceed 2-3 levels. Return early from functions instead.
+- **No Nested Ternaries**: Forbid nested ternary operators. They destroy readability. If logic is complex, use standard `if/else` statements or `switch` cases.
+- **Small Functions**: Keep functions small and focused on a single responsibility.
+- **Extract Logic**: Mandate breaking down long functions by extracting complex logic into small, descriptive helper functions.
+- **Human Readability**: Focus on human readability and maintainability. Variable and function names should clearly convey their purpose without needing extra comments.

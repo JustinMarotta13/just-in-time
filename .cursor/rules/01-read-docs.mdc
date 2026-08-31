@@ -1,0 +1,14 @@
+---
+description: MANDATORY: Always read the core documentation (especially AGENTS.md) before starting ANY task.
+globs: *
+---
+
+# Enforce Reading Core Documentation
+
+**Purpose**: Forces the AI to read the core documentation before starting a task. THIS IS MANDATORY.
+
+**Instruction**: 
+- Before starting ANY task, answering ANY question, or making ANY changes, you MUST read `AGENTS.md` for the latest context, active tasks, and historical learnings. This is an absolute requirement.
+- You MUST also read `ARCHITECTURE.md` before proposing structural or system design changes.
+- You MUST also read `DATABASE.md` before modifying data schemas or access patterns.
+- Never assume context from previous conversations; always refer to the documentation files.

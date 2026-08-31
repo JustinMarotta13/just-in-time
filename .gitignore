@@ -1,0 +1,68 @@
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.p8
+*.crt
+credentials.json
+**/credentials.json
+.cursor/mcp.json
+
+# Chrome extension local secrets (copy from config.example.js)
+extension/config.js
+
+# Generated LaunchAgent plists (install script renders from *.plist.template)
+macos/com.justin-time.web.plist
+macos/com.justin-time.menubar.plist
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.pnp.cjs
+.yarn/install-state.gz
+
+# Next.js / Node
+.next/
+out/
+build/
+dist/
+coverage/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Prisma local databases (schema stays tracked)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# macOS menu bar compile output
+macos/bin/
+
+# Logs
+*.log
+logs/
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
