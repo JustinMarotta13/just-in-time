@@ -2,7 +2,16 @@
 
 import { useState, useMemo, useCallback } from "react";
 import type { DragEvent } from "react";
-import { CheckCircle2, Circle, Clock, Calendar, Loader2, GripHorizontal, Search } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  Clock,
+  Calendar,
+  Loader2,
+  GripHorizontal,
+  Search,
+} from "lucide-react";
 import { getProjectPrefix, issueMatchesBoardFilter } from "@/lib/projectFilter";
 import { getJiraBoardColumn } from "@/lib/jiraStatus";
 
@@ -19,6 +28,15 @@ interface JiraIssue {
       name: string;
     };
   };
+}
+
+function getProjectFilterLabel(selectedProject: string[], projectKeys: string[]): string {
+  if (selectedProject.length === 0) return "No projects";
+  if (selectedProject.includes("All") || selectedProject.length === projectKeys.length) {
+    return "All projects";
+  }
+  if (selectedProject.length === 1) return selectedProject[0];
+  return `${selectedProject.length} projects`;
 }
 
 export default function JiraKanbanBoard({ 
@@ -45,39 +63,41 @@ export default function JiraKanbanBoard({
   const [columnOrder, setColumnOrder] = useState<ColumnId[]>(DEFAULT_COLUMN_ORDER);
   const [draggedColumnId, setDraggedColumnId] = useState<ColumnId | null>(null);
   const [dragOverColumnId, setDragOverColumnId] = useState<ColumnId | null>(null);
+  const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
 
-  const projects = useMemo(() => {
+  const projectKeys = useMemo(() => {
     const projSet = new Set<string>();
     issues.forEach((i) => {
       const prefix = getProjectPrefix(i.key);
       if (prefix) projSet.add(prefix);
     });
-    const sortedProjects = Array.from(projSet).sort();
-    return ["All", ...sortedProjects];
+    return Array.from(projSet).sort((a, b) => a.localeCompare(b));
   }, [issues]);
 
-  const visibleProjects = useMemo(() => {
-    const query = projectQuery.trim().toLowerCase();
-    if (!query) return projects;
-    return projects.filter(
-      (project) => project === "All" || project.toLowerCase().includes(query)
-    );
-  }, [projects, projectQuery]);
+  const isProjectChecked = (project: string) => {
+    if (selectedProject.includes("All")) return true;
+    return selectedProject.includes(project);
+  };
 
   const toggleProject = (project: string) => {
-    if (project === "All") {
+    if (selectedProject.includes("All")) {
+      onSelectedProjectChange(projectKeys.filter((key) => key !== project));
+      return;
+    }
+    if (selectedProject.includes(project)) {
+      onSelectedProjectChange(selectedProject.filter((key) => key !== project));
+      return;
+    }
+    const next = [...selectedProject, project];
+    if (next.length === projectKeys.length) {
       onSelectedProjectChange(["All"]);
       return;
     }
-    let next = selectedProject.filter((p) => p !== "All");
-    if (next.includes(project)) {
-      next = next.filter((p) => p !== project);
-      if (next.length === 0) next = ["All"];
-    } else {
-      next = [...next, project];
-    }
     onSelectedProjectChange(next);
   };
+
+  const selectAllProjects = () => onSelectedProjectChange(["All"]);
+  const deselectAllProjects = () => onSelectedProjectChange([]);
 
   const filteredIssues = useMemo(
     () =>
@@ -274,9 +294,80 @@ export default function JiraKanbanBoard({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Project Filter */}
-      {projects.length > 1 && (
-        <div className="flex items-start gap-2">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="shrink-0 text-lg font-semibold text-foreground">Jira Board</h2>
+
+        <div className="flex min-w-0 items-center justify-end gap-2">
+          {projectKeys.length > 0 && (
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setProjectsMenuOpen((open) => !open)}
+                className="flex w-44 items-center gap-2 rounded-full bg-surface-highlight px-3 py-1.5 text-left text-xs text-content-title outline-none transition-colors hover:bg-surface-active focus:ring-1 focus:ring-primary-500 sm:w-52"
+                aria-expanded={projectsMenuOpen}
+                aria-haspopup="listbox"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {getProjectFilterLabel(selectedProject, projectKeys)}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-content-muted transition-transform ${projectsMenuOpen ? "rotate-180" : ""}`}
+                  aria-hidden
+                />
+              </button>
+
+              {projectsMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-20"
+                    onClick={() => setProjectsMenuOpen(false)}
+                    aria-hidden
+                  />
+                  <div className="absolute right-0 z-30 mt-1 w-52 rounded-md border border-border-base bg-surface-elevated shadow-lg sm:w-56">
+                    <div className="flex items-center justify-between gap-2 border-b border-border-subtle px-3 py-1.5">
+                      <span className="text-xs text-content-muted">Projects</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={selectAllProjects}
+                          className="text-xs text-primary-400 hover:underline"
+                        >
+                          Select All
+                        </button>
+                        <span className="text-xs text-content-ghost" aria-hidden>
+                          /
+                        </span>
+                        <button
+                          type="button"
+                          onClick={deselectAllProjects}
+                          className="text-xs text-primary-400 hover:underline"
+                        >
+                          Deselect All
+                        </button>
+                      </div>
+                    </div>
+                    <div className="custom-scrollbar max-h-48 overflow-y-auto p-1">
+                      {projectKeys.map((project) => (
+                        <label
+                          key={project}
+                          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-surface-active"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isProjectChecked(project)}
+                            onChange={() => toggleProject(project)}
+                            className="rounded border-foreground bg-background text-cta-text accent-cta focus:ring-0 focus:ring-offset-0"
+                          />
+                          <span className="truncate text-content-title">{project}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           <div className="relative shrink-0">
             <Search
               className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-content-subtle"
@@ -286,32 +377,14 @@ export default function JiraKanbanBoard({
               type="text"
               value={projectQuery}
               onChange={(e) => onProjectQueryChange(e.target.value)}
-              placeholder="Projects"
-              aria-label="Filter projects"
+              placeholder="Search"
+              aria-label="Search issues and todos"
               autoComplete="off"
-              className="w-36 rounded-full bg-surface-highlight py-1 pl-8 pr-3 text-xs text-foreground placeholder:text-content-muted focus:outline-none focus:ring-1 focus:ring-primary-500"
+              className="w-44 rounded-full bg-surface-highlight py-1.5 pl-8 pr-3 text-xs text-foreground placeholder:text-content-muted focus:outline-none focus:ring-1 focus:ring-primary-500 sm:w-52"
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            {visibleProjects.map((project) => {
-              const isSelected = selectedProject.includes(project);
-              const selectedClass = isSelected
-                ? "bg-cta text-cta-text"
-                : "bg-surface-highlight text-content-base hover:bg-surface-active hover:text-content-title";
-              return (
-                <button
-                  key={project}
-                  type="button"
-                  onClick={() => toggleProject(project)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${selectedClass}`}
-                >
-                  {project}
-                </button>
-              );
-            })}
-          </div>
         </div>
-      )}
+      </div>
 
       <div className="flex h-[50vh] max-h-[600px] min-h-[400px] flex-1 gap-4 overflow-hidden transition-[gap] duration-200">
         {columnOrder.map((id) => {

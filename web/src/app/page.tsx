@@ -740,6 +740,7 @@ export default function Home() {
         </div>
 
         <div className="w-[95vw] shrink-0 pb-6">
+          <h2 className="mb-4 text-lg font-semibold text-foreground">My Todos</h2>
           <div className={KANBAN_BOARD_HEIGHT}>
             <TodoKanbanBoard
               todos={todos}
