@@ -10,7 +10,7 @@ This directory (`justin-time`) is the **only git repository**. `web/` is an app 
 
 | Path | What it is |
 | --- | --- |
-| `web/` | Next.js app (App Router, Prisma, NextAuth). Talks to Docker Postgres on `127.0.0.1:5433`. |
+| `web/` | Next.js app (App Router, Prisma, NextAuth). Talks to Docker Postgres on `127.0.0.1:5433`. Includes a host CLI (`npm run cli`) for meetings, calendar, Jira, todos, Tempo, and check-in. |
 | `macos/` | LaunchAgents (`com.justin-time.web`, `com.justin-time.menubar`) and the Objective-C menu bar app. |
 | `extension/` | Chrome extension that logs Meet join/leave via `/api/track`. |
 | `docker-compose.yml` | Postgres only (`time_postgres_data`). Do not add a web service while the LaunchAgent owns port 3000. |
@@ -31,6 +31,24 @@ Then open http://localhost:3000. A clock icon in the menu bar lists In Progress 
 The web agent runs `next dev` (same as the old web container). Restart it with `launchctl kickstart -k gui/$(id -u)/com.justin-time.web`. Restart the menu bar with `launchctl kickstart -k gui/$(id -u)/com.justin-time.menubar`.
 
 Never run `docker compose down -v` or `docker volume rm` on `time_postgres_data`.
+
+## CLI
+
+From `web/`, pull the same data the UI uses (everything except Cursor usage) with filters:
+
+```bash
+cd web
+npm run cli -- help
+npm run cli -- meetings --from 2026-08-01 --to 2026-08-31 --jira ERAUOM-75
+npm run cli -- jira --status inProgress --project ERAUOM
+npm run cli -- todos --status TODO -q review
+npm run cli -- calendar --from 2026-08-25 --to 2026-08-31
+npm run cli -- tempo --from 2026-08-25 --to 2026-08-31
+npm run cli -- check-in
+npm run cli -- all --from 2026-08-25 --to 2026-08-31 --format json
+```
+
+Commands: `meetings`, `calendar`, `jira`, `todos`, `tempo`, `check-in`, `all`. Common filters: `--from`/`--to`, `--jira`/`--issue`, `--project`, `--status`, `--source`, `--query`/`-q`, `--logged-only`, `--limit`, `--format json|table`, `--user-email`. Reads `web/.env` and Postgres directly (no browser session); Tempo uses the connected user’s OAuth tokens from the DB.
 
 ## Secrets and git
 
